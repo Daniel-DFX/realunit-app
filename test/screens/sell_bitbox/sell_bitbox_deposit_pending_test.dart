@@ -259,6 +259,44 @@ void main() {
     });
   });
 
+  group('swap broadcast 409', () {
+    Future<SellBitboxCubit> atDepositConfirm() async {
+      when(() => sellService.createUnsignedTransactions(any())).thenAnswer((_) async => pair);
+      final cubit = await ready();
+      await cubit.proceedToSwap();
+      await cubit.confirmSwap();
+      expect(cubit.state, isA<SellBitboxAwaitingDepositConfirm>());
+      return cubit;
+    }
+
+    test('with txHash: confirms the earlier request, then fresh unsigned transactions', () async {
+      when(() => sellService.broadcastTransaction(any(), any())).thenThrow(_withTxHash);
+      when(() => sellService.confirmEarlierSellRequest(any(), any())).thenAnswer((_) async {});
+
+      final cubit = await atDepositConfirm();
+      await cubit.confirmDeposit();
+
+      expect(cubit.state, isA<SellBitboxAwaitingSwapConfirm>());
+      verify(() => sellService.confirmEarlierSellRequest(17, _earlierHash)).called(1);
+      verify(() => sellService.broadcastTransaction(any(), any())).called(1);
+      verify(() => sellService.createUnsignedTransactions(42)).called(2);
+      await cubit.close();
+    });
+
+    test('without txHash: try later, not at the deposit, no confirm', () async {
+      when(() => sellService.broadcastTransaction(any(), any())).thenThrow(_withoutTxHash);
+
+      final cubit = await atDepositConfirm();
+      await cubit.confirmDeposit();
+
+      expect(cubit.state, isA<SellBitboxTryLater>());
+      expect((cubit.state as SellBitboxTryLater).resumesAtDeposit, isFalse);
+      verifyNever(() => sellService.confirmEarlierSellRequest(any(), any()));
+      verify(() => sellService.broadcastTransaction(any(), any())).called(1);
+      await cubit.close();
+    });
+  });
+
   test('retryLater is a no-op outside SellBitboxTryLater', () async {
     final cubit = await ready();
     final before = cubit.state;
