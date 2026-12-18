@@ -160,6 +160,19 @@ void main() {
         );
       });
 
+      test('a 409 field of another type is still the refusal, with nothing to confirm', () async {
+        await expectLater(
+          call.value(build(respond({..._withTxHash, 'transactionRequestId': '17'}, 409))),
+          throwsA(
+            isA<SellDepositPendingException>().having(
+              (e) => e.canConfirmEarlierRequest,
+              'canConfirmEarlierRequest',
+              isFalse,
+            ),
+          ),
+        );
+      });
+
       test('another status stays a plain ApiException', () async {
         await expectLater(
           call.value(build(respond({'statusCode': 400, 'message': 'no'}, 400))),

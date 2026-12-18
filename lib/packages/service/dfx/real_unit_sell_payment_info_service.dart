@@ -226,6 +226,8 @@ class RealUnitSellPaymentInfoService extends DFXAuthService {
         }
       } on FormatException {
         // No JSON body: still the refusal, with nothing to confirm.
+      } on TypeError {
+        // A field of another type: still the refusal, with nothing to confirm.
       }
       throw SellDepositPendingException(
         message: conflict.message ?? '',

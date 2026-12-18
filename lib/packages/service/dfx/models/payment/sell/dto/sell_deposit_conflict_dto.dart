@@ -19,12 +19,11 @@ class SellDepositConflictDto {
   });
 
   factory SellDepositConflictDto.fromJson(Map<String, dynamic> json) {
-    final requestId = json['transactionRequestId'];
-    final txHash = json['txHash'];
+    final txHash = json['txHash'] as String?;
     return SellDepositConflictDto(
       message: ApiException.userFacingMessageFromJson(json['message']),
-      transactionRequestId: requestId is int ? requestId : null,
-      txHash: txHash is String && txHash.isNotEmpty ? txHash : null,
+      transactionRequestId: json['transactionRequestId'] as int?,
+      txHash: txHash == null || txHash.isEmpty ? null : txHash,
     );
   }
 }
