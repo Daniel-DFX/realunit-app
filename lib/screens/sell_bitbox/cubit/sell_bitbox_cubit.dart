@@ -268,7 +268,7 @@ class SellBitboxCubit extends Cubit<SellBitboxState> {
     if (requestId == null || txHash == null) return false;
     // The API never names this flow's own request as the earlier one; a body
     // that does is malformed, and confirming it would confirm this request
-    // with a foreign hash before its own deposit is sent.
+    // with a foreign hash, whatever the state of its own broadcast.
     if (requestId == _paymentInfo.id) return false;
     if (_confirmedEarlierRequests.contains(requestId)) return false;
 
