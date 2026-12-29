@@ -78,9 +78,11 @@ class SellBitboxDepositRetry extends SellBitboxDepositState {
 class SellBitboxSuccess extends SellBitboxDepositState {}
 
 /// The API refused the sell with a 409 while a deposit of an earlier request
-/// is unconfirmed, and there is no deposit hash to confirm it with (or that
-/// confirm failed): the seller tries again later. Non-null signed bytes mean
-/// this request's swap is already out and the retry re-sends the same deposit.
+/// is unconfirmed, and this flow could not confirm that request: the 409 has no
+/// request ID or hash, names this flow's own request or one it already
+/// confirmed, or the confirm failed. The seller tries again later. Non-null
+/// signed bytes mean this request's swap is already out and the retry re-sends
+/// the same deposit.
 class SellBitboxTryLater extends SellBitboxState {
   final BroadcastTransactionRequestDto? signedSwapTransaction;
   final BroadcastTransactionRequestDto? signedDepositTransaction;

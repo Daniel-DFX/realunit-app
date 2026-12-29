@@ -14,8 +14,8 @@ class AlreadyConfirmedException extends ApiException {
 /// HTTP 409 of the BitBox sell's unsigned-transactions or broadcast call: a
 /// deposit relayed for the earlier transaction request
 /// [transactionRequestId] is not confirmed yet. With [txHash] that request is
-/// confirmed with it and the sell starts again; without it the sell is
-/// retried later.
+/// confirmed with it and the sell starts again, unless it is the current
+/// request or was already confirmed; otherwise the sell is retried later.
 class SellDepositPendingException extends ApiException {
   final int? transactionRequestId;
   final String? txHash;
